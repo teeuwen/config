@@ -7,6 +7,7 @@ packages:
       - ca-certificates
       - coreutils
       - curl
+      - devcontainer  # required for LSP (TODO: debian)
       - diffutils
       - gawk
       - git
@@ -21,9 +22,11 @@ packages:
       - rename
       - ripgrep
       - rsync
+      - ruff: { debian: snap/ruff }
       - shellcheck
       - shfmt
       - tar: { darwin: gnu-tar }
+      - ty: { debian: snap/astral-ty }
       - tree
       - usb.ids
       - uv: { debian: snap/astral-uv --classic }
