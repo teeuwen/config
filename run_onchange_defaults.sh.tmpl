@@ -24,7 +24,7 @@ restart() {
 
 log "Applying macOS defaults..."
 
-{{- $defaults := include ".chezmoidata/defaults.yaml" | fromYaml }}
+{{- $defaults := .defaults }}
 {{- range $domain, $settings := $defaults }}
 {{-   range $key, $value := $settings }}
 {{-     $type := "" }}
