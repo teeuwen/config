@@ -1,0 +1,30 @@
+---
+
+# macOS user defaults configuration
+
+NSGlobalDomain:
+  # Window title bar double-click action
+  AppleActionOnDoubleClick: Fill
+
+  # Keyboard - Repeat rate
+  KeyRepeat: 2
+
+  # Keyboard - Delay until repeat
+  InitialKeyRepeat: 15
+
+com.apple.dock:
+  # Dock size
+  tilesize: 40
+
+  # Dock magnification
+  magnification: true
+  largesize: 80  
+
+  # Minimize windows into application icon
+  minimize-to-application: true
+
+  # Show suggested and recent apps in Dock
+  show-recents: false
+
+  # Drag windows to top of screen to enter Mission Control
+  enterMissionControlByTopWindowDrag: false

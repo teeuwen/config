@@ -1,0 +1,56 @@
+{{- if eq .chezmoi.os "darwin" -}}
+#!/bin/sh
+
+# Applies the macOS user defaults from .chezmoidata/defaults.yaml.
+
+set -eu
+
+log() {
+    printf '==> \033[1m%s\033[0m\n' "$*"
+}
+
+# write_default DOMAIN KEY TYPE VALUE
+write_default() {
+    printf '    %s %s = %s\n' "$1" "$2" "$4"
+    defaults write "$1" "$2" "$3" "$4"
+}
+
+# restart PROCESS
+# Restarts PROCESS (launchd relaunches it) so it picks up its new defaults.
+restart() {
+    log "Restarting $1..."
+    killall "$1" >/dev/null 2>&1 || true
+}
+
+log "Applying macOS defaults..."
+
+{{- $defaults := include ".chezmoidata/defaults.yaml" | fromYaml }}
+{{- range $domain, $settings := $defaults }}
+{{-   range $key, $value := $settings }}
+{{-     $type := "" }}
+{{-     $kind := kindOf $value }}
+{{-     if eq $kind "bool" }}
+{{-       $type = "bool" }}
+{{-     else if regexMatch "^u?int" $kind }}
+{{-       $type = "int" }}
+{{-     else if hasPrefix "float" $kind }}
+{{-       $type = "float" }}
+{{-     else if eq $kind "string" }}
+{{-       $type = "string" }}
+{{-     else }}
+{{-       fail (printf "defaults.yaml: %s %s has unsupported type %s" $domain $key $kind) }}
+{{-     end }}
+write_default {{ $domain | replace "'" "'\\''" | squote }} {{ $key | replace "'" "'\\''" | squote }} -{{ $type }} {{ $value | toString | replace "'" "'\\''" | squote }}
+{{-   end }}
+{{- end }}
+
+{{- /* Processes that only read their defaults at launch, keyed by domain. */}}
+{{- $processes := dict "com.apple.dock" "Dock" "com.apple.finder" "Finder" "com.apple.systemuiserver" "SystemUIServer" }}
+{{- range $domain, $process := $processes }}
+{{-   if hasKey $defaults $domain }}
+restart {{ $process }}
+{{-   end }}
+{{- end }}
+
+# vim: set ft=sh:
+{{- end }}
